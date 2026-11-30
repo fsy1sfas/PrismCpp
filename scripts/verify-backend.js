@@ -9,8 +9,8 @@ async function run() {
   console.log('   Compiler:', info);
   if (!info.available) throw new Error('No compiler detected');
 
-  console.log('2) Compiling 01_welcome_playground.cpp (C++20)...');
-  const welcomeCpp = path.join(__dirname, '../workspace/01_welcome_playground.cpp');
+  console.log('2) Compiling welcome.cpp (C++20)...');
+  const welcomeCpp = path.join(__dirname, '../workspace/welcome.cpp');
   const okRes = await compiler.compileCpp({ filePath: welcomeCpp, cppStd: 'c++20' });
   console.log(`   Compile success=${okRes.success}, duration=${okRes.durationMs}ms, diagnostics=${okRes.diagnostics.length}`);
   if (!okRes.success || !okRes.exePath) {
@@ -29,7 +29,7 @@ async function run() {
     });
   });
   console.log('   Program output:\n' + stdout.trim());
-  if (!stdout.includes('Prism C++20')) {
+  if (stdout.trim() !== 'Welcome to PrismCpp, a C++ practice editor.') {
     throw new Error('Unexpected program output');
   }
 

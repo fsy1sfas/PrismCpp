@@ -309,7 +309,7 @@
       state.isRunning = false;
       $('btnStop').classList.add('hidden');
       const sec = ((durationMs || 0) / 1000).toFixed(2);
-      appendConsole(`\n[程序已退出 · 退出码 ${exitCode} · 耗时 ${sec}s]\n`);
+      if (exitCode !== 0) appendConsole(`\n[程序已退出 · 退出码 ${exitCode} · 耗时 ${sec}s]\n`);
       $('runMetaBadge').textContent = `运行完成 · 退出码 ${exitCode} (${sec}s)`;
 
       if (rawError) $('compilerRawLog').textContent = rawError;
@@ -929,7 +929,7 @@
       }
 
       $('runMetaBadge').textContent = `编译成功 (${res.durationMs}ms) · 运行中...`;
-      setConsole(`[编译通过 · ${res.durationMs}ms · ${res.compilerName || 'MSVC'}]\n----------------------------------------\n`);
+      setConsole('');
       state.isRunning = true;
       $('btnStop').classList.remove('hidden');
       await api.runner.start(res.exePath, state.workspaceDir);
@@ -1480,14 +1480,6 @@
   }
 
   // ---- Persistent Multi-Session Chat & Multimodal Image Attachments ----
-  const WELCOME_BUBBLE_HTML = `
-    <div class="chat-msg msg-ai">
-      <div class="msg-bubble markdown-body">
-        <p>嗨！我是你的 <strong>Prism Studio 全能 AI Agent</strong> ✦</p>
-        <p>默认已开启 <strong>⚡ Agent 模式</strong>：可以直接替你<strong>创建/修改/删除/整理工作区文件</strong>；对话会自动持久保存，也支持直接 <strong>Ctrl+V 粘贴截图</strong>或点下方「🖼 发图」给 AI 看！</p>
-      </div>
-    </div>`;
-
   function getActiveSession() {
     let sess = state.chatStore.sessions.find((s) => s.id === state.chatStore.activeSessionId);
     if (!sess) {
@@ -1626,11 +1618,7 @@
     const sess = getActiveSession();
     const box = $('chatMessages');
     box.innerHTML = '';
-    if (!sess.messages || sess.messages.length === 0) {
-      box.innerHTML = WELCOME_BUBBLE_HTML;
-      return;
-    }
-    for (const m of sess.messages) {
+    for (const m of sess.messages || []) {
       appendChatBubble(m.role, m.content || '', m.images || [], m.tools || []);
     }
     box.scrollTop = box.scrollHeight;
@@ -2507,22 +2495,6 @@
   // Visual QA test helpers (only invoked via CLI capture flags)
   window.__prismTest = {
     setTheme: (t) => { state.settings.theme = t; applyTheme(t); },
-    runPythonErrorDemo: async () => {
-      const pyNode = state.tree.find((n) => n.name === '07_python_playground.py');
-      if (!pyNode) return;
-      await openFile(pyNode.path);
-      const tab = getActiveTab();
-      const broken = tab.model.getValue().replace('# avg_year = sum(s[2] for s in songs) / 0', 'avg_year = sum(s[2] for s in songs) / 0');
-      tab.model.setValue(broken);
-      await runActiveFile();
-    },
-    restoreDemo: async () => {
-      const pyNode = state.tree.find((n) => n.name === '07_python_playground.py');
-      if (pyNode) {
-        const cur = await api.fs.readFile(pyNode.path);
-        await api.fs.writeFile(pyNode.path, cur.replace(/\n(\s*)avg_year = sum\(s\[2\] for s in songs\) \/ 0/, '\n$1# avg_year = sum(s[2] for s in songs) / 0'));
-      }
-    },
   };
 
   async function boot() {

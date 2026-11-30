@@ -1,6 +1,6 @@
 # PrismCpp
 
-PrismCpp is a Windows editor for practicing C++. Open a bundled exercise or a folder of your own, compile and run a source file, and jump to the lines reported by the compiler. The editor and exercises work offline. Codex and OpenAI-compatible AI providers are optional.
+PrismCpp is a Windows editor for practicing C++. Open a folder, compile and run a source file, and jump to the lines reported by the compiler. The editor works offline. Codex and OpenAI-compatible AI providers are optional.
 
 ## Install
 
@@ -13,14 +13,13 @@ The installer targets Windows 10 22H2 and Windows 11 on x64. It is currently uns
 ## First run
 
 - The setup screen detects MSVC, GCC, or Clang. If it finds none, use the C++ toolchain button to start Microsoft Build Tools and Windows SDK installation. This requires internet access and may require administrator approval.
-- Open `01_welcome_playground.cpp` and select **Compile and run** to try the compiler. You can also open your own practice folder.
+- Run `welcome.cpp` to try the compiler, or open a folder of your own.
 - To enable AI, select **Sign in with ChatGPT** and complete authorization in your browser. Alternatively, enter your API key and base URL for an OpenAI-compatible provider. Editing and local compilation work without an account.
 
 ## Features
 
 - Single-file compilation and execution in C++17, C++20, and C++23 modes.
 - In-editor compiler diagnostics, raw build output, and interactive console input.
-- Exercises covering RAII, templates, smart pointers, move semantics, and a small RPG.
 - Editing for Python, JavaScript, and HTML. Running Python or JavaScript scripts requires the corresponding system runtime.
 - Optional AI completions, explanations for compiler errors, and edits to files in the current workspace.
 

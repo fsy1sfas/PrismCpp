@@ -1,6 +1,6 @@
 {
   "name": "prism-cpp",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "productName": "PrismCpp",
   "description": "Windows C++ practice editor with offline Monaco and optional AI",
   "main": "src/main/main.js",
@@ -30,14 +30,7 @@
       "src/renderer/styles.css",
       "src/renderer/vendor/monaco/**",
       "assets/icon.png",
-      "workspace/01_welcome_playground.cpp",
-      "workspace/02_oop_raii_review.cpp",
-      "workspace/03_templates_concepts.cpp",
-      "workspace/04_smart_pointers.cpp",
-      "workspace/05_move_semantics_lambda.cpp",
-      "workspace/06_mini_rpg_ecs.cpp",
-      "workspace/07_python_playground.py",
-      "workspace/08_node_playground.js",
+      "workspace/welcome.cpp",
       "third-party/**",
       "package.json"
     ],

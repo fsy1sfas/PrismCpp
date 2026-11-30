@@ -5,6 +5,7 @@ const compiler = require('./compiler');
 const aiBridge = require('./aiBridge');
 const codex = require('./codexRuntime');
 const { installCpp } = require('./cppSetup');
+const { prepareStarterWorkspace } = require('./starterWorkspace');
 
 const profile = app.commandLine.getSwitchValue('user-data-dir');
 const profileDir = path.isAbsolute(profile) ? profile : path.join(app.getPath('appData'), 'prism-cpp');
@@ -158,29 +159,10 @@ function rendererSettings(settings) {
   return { ...visible, apiKeyConfigured: Boolean(getApiKey(settings)) };
 }
 
-function copyMissingTemplates(srcDir, dstDir) {
-  if (!fs.existsSync(srcDir)) return;
-  fs.mkdirSync(dstDir, { recursive: true });
-  for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
-    const srcPath = path.join(srcDir, entry.name);
-    const dstPath = path.join(dstDir, entry.name);
-    if (entry.isDirectory()) {
-      copyMissingTemplates(srcPath, dstPath);
-    } else if (!fs.existsSync(dstPath)) {
-      fs.copyFileSync(srcPath, dstPath);
-    }
-  }
-}
-
 function getDefaultWorkspaceDir() {
-  const templateDir = path.join(__dirname, '../../workspace');
-  if (!app.isPackaged) {
-    fs.mkdirSync(templateDir, { recursive: true });
-    return templateDir;
-  }
-  const workspace = path.join(app.getPath('userData'), 'workspace');
-  copyMissingTemplates(templateDir, workspace);
-  return workspace;
+  return app.isPackaged
+    ? path.join(app.getPath('userData'), 'workspace')
+    : path.join(__dirname, '../../workspace');
 }
 
 function readFileTree(rootDir, depth = 0) {
@@ -267,8 +249,7 @@ function createWindow() {
   // Automated visual QA capture hooks
   const captureLight = process.argv.find((a) => a.startsWith('--capture-light='));
   const captureDark = process.argv.find((a) => a.startsWith('--capture-dark='));
-  const capturePy = process.argv.find((a) => a.startsWith('--capture-py='));
-  if (captureLight || captureDark || capturePy) {
+  if (captureLight || captureDark) {
     mainWindow.webContents.once('did-finish-load', () => {
       setTimeout(async () => {
         try {
@@ -289,16 +270,6 @@ function createWindow() {
             await new Promise((r) => setTimeout(r, 500));
             fs.mkdirSync(path.dirname(out), { recursive: true });
             fs.writeFileSync(out, (await mainWindow.webContents.capturePage()).toPNG());
-          }
-          if (capturePy) {
-            const out = capturePy.split('=').slice(1).join('=');
-            await mainWindow.webContents.executeJavaScript(`window.__prismTest && window.__prismTest.setTheme('glacier');`);
-            await mainWindow.webContents.executeJavaScript(`window.__prismTest && window.__prismTest.runPythonErrorDemo();`);
-            await new Promise((r) => setTimeout(r, 2200));
-            fs.mkdirSync(path.dirname(out), { recursive: true });
-            fs.writeFileSync(out, (await mainWindow.webContents.capturePage()).toPNG());
-            // Restore clean theme default
-            await mainWindow.webContents.executeJavaScript(`window.__prismTest && window.__prismTest.restoreDemo();`);
           }
         } catch (err) {
           console.error('QA capture error:', err);
@@ -350,17 +321,16 @@ ipcMain.handle('setup:codexLogout', () => codex.logout());
 // ---- Workspace & Files ----
 ipcMain.handle('workspace:init', () => {
   const settings = readSettings();
-  let dir = settings.lastWorkspace;
-  if (!dir || !fs.existsSync(dir)) {
-    dir = getDefaultWorkspaceDir();
+  const defaultDir = getDefaultWorkspaceDir();
+  const savedDirExists = settings.lastWorkspace && fs.existsSync(settings.lastWorkspace);
+  const dir = savedDirExists ? settings.lastWorkspace : defaultDir;
+
+  if (app.isPackaged) {
+    const isDefault = path.resolve(dir) === path.resolve(defaultDir);
+    prepareStarterWorkspace(defaultDir, isDefault && (!savedDirExists || !settings.workspaceSeeded));
+  }
+  if (!savedDirExists || !settings.workspaceSeeded) {
     writeSettings({ lastWorkspace: dir, workspaceSeeded: true });
-  } else if (!settings.workspaceSeeded) {
-    // Only seed starter demos ONCE; never resurrect files deleted by user or AI!
-    const defaultDir = getDefaultWorkspaceDir();
-    if (path.resolve(dir) === path.resolve(defaultDir)) {
-      copyMissingTemplates(path.join(__dirname, '../../workspace'), dir);
-    }
-    writeSettings({ workspaceSeeded: true });
   }
   startWorkspaceWatcher(dir);
   return { dir, tree: readFileTree(dir) };
