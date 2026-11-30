@@ -1,0 +1,27 @@
+/node_modules/
+/.electron-cache/
+/release/
+/verify_out/
+/src/renderer/vendor/monaco/
+
+# Local workspace, credentials and runtime data
+/workspace/*
+!/workspace/01_welcome_playground.cpp
+!/workspace/02_oop_raii_review.cpp
+!/workspace/03_templates_concepts.cpp
+!/workspace/04_smart_pointers.cpp
+!/workspace/05_move_semantics_lambda.cpp
+!/workspace/06_mini_rpg_ecs.cpp
+!/workspace/07_python_playground.py
+!/workspace/08_node_playground.js
+.env
+.env.*
+.codex/
+codex-profile/
+auth.json
+prism-*-settings.json
+prism-chat-sessions.json
+chat-images/
+*.log
+*.pem
+*.pfx

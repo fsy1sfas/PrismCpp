@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="glacier">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prism Studio — 液态玻璃多语言 AI 工作台</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Subtle Silk-Glass Ambient Light Backdrop -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+    <div class="aurora-orb orb-4"></div>
+    <div class="aurora-grain"></div>
+  </div>
+
+  <!-- App Floating Bento Shell -->
+  <div class="app-shell">
+    <!-- Custom Frameless Liquid Glass Titlebar -->
+    <header class="titlebar glass-panel">
+      <div class="titlebar-left">
+        <div class="brand-badge">
+          <svg class="prism-logo" viewBox="0 0 28 28" fill="none">
+            <defs>
+              <linearGradient id="prismGrad" x1="3" y1="2" x2="25" y2="24" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="55%" stop-color="#6366f1" />
+                <stop offset="100%" stop-color="#0ea5e9" />
+              </linearGradient>
+            </defs>
+            <polygon points="14,2.5 24.5,22 3.5,22" fill="url(#prismGrad)" fill-opacity="0.2" stroke="url(#prismGrad)" stroke-width="1.8" stroke-linejoin="round" />
+            <polygon points="14,2.5 19.2,22 14,17.2" fill="#ffffff" fill-opacity="0.48" />
+            <circle cx="14" cy="15.5" r="1.9" fill="currentColor" opacity="0.85" />
+          </svg>
+          <span class="brand-title">Prism <span class="brand-accent">Studio</span></span>
+        </div>
+
+        <button id="btnOpenFolder" class="glass-pill pill-subtle" title="打开本地项目文件夹">
+          <span class="pill-icon">◫</span>
+          <span id="workspaceName">workspace</span>
+        </button>
+
+        <div id="cppStdWrap" class="std-switcher" title="切换 C++ 编译标准">
+          <select id="selectCppStd" class="glass-select">
+            <option value="c++17">C++17</option>
+            <option value="c++20" selected>C++20</option>
+            <option value="c++23">C++23</option>
+          </select>
+        </div>
+
+        <span id="runtimeBadge" class="compiler-badge" title="当前文件对应的本机编译/运行环境">
+          <span class="status-dot dot-pending"></span>
+          <span id="runtimeText">检测运行环境...</span>
+        </span>
+      </div>
+
+      <div class="titlebar-center">
+        <button id="btnRun" class="glass-pill pill-run" title="保存并运行当前代码 (F5)">
+          <span class="pill-icon">▶</span>
+          <span id="btnRunLabel">编译运行</span>
+          <kbd>F5</kbd>
+        </button>
+
+        <button id="btnStop" class="glass-pill pill-stop hidden" title="停止正在运行的程序">
+          <span class="pill-icon">■</span>
+          <span>停止</span>
+        </button>
+
+        <button id="btnQuickDiagnose" class="glass-pill pill-crystal hidden" title="展开水晶玻璃 AI 报错诊断">
+          <span class="pill-icon">✦</span>
+          <span id="quickDiagText">AI 诊断报错</span>
+        </button>
+
+        <button id="btnInlineEdit" class="glass-pill pill-subtle" title="行内 AI 改写 (Ctrl+K)">
+          <span class="pill-icon">⌘</span>
+          <span>行内改写</span>
+          <kbd>Ctrl+K</kbd>
+        </button>
+      </div>
+
+      <div class="titlebar-right">
+        <button id="btnThemeCycle" class="glass-pill pill-subtle" title="点击切换 3 套液态玻璃主题：冰川琉璃 / 曜石雾面 / 暖瓷晨雾">
+          <span id="themeIcon">☀</span>
+          <span id="themeLabel">冰川琉璃</span>
+        </button>
+
+        <button id="btnAiTabToggle" class="glass-pill pill-toggle active" title="开关 Tab 幽灵补齐 (Alt+\ 可手动召唤 AI 续写)">
+          <span class="toggle-orb"></span>
+          <span>Tab 补齐</span>
+        </button>
+
+        <!-- 1-Click Live Model & Effort Switcher -->
+        <button id="btnModelPicker" class="glass-pill pill-model" title="点击快速切换 AI 模型与思考深度">
+          <span class="provider-dot"></span>
+          <span id="modelPickerLabel">Codex</span>
+          <span class="caret">▾</span>
+        </button>
+
+        <button id="btnSetup" class="glass-pill pill-subtle" title="配置 C++ 编译器和 Codex 登录">环境配置</button>
+        <button id="btnSettings" class="glass-icon-btn" title="详细设置（API Key / 字号 / 主题）">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="10" cy="10" r="3" />
+            <path d="M10 2.2v2.1M10 15.7v2.1M3.9 5.5l1.8 1.1M14.3 13.4l1.8 1.1M2.2 10h2.1M15.7 10h2.1M3.9 14.5l1.8-1.1M14.3 6.6l1.8-1.1" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <div class="window-controls">
+          <button id="winMin" class="win-btn" title="最小化">─</button>
+          <button id="winMax" class="win-btn" title="最大化 / 还原">☐</button>
+          <button id="winClose" class="win-btn win-close" title="关闭">✕</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Floating Liquid Glass 1-Click Model & Effort Picker Popover -->
+    <div id="modelPickerPopover" class="model-popover glass-panel hidden">
+      <div class="model-pop-head">
+        <div class="segmented-control compact" id="quickProviderSegment">
+          <button class="seg-btn active" data-provider="codex">Codex</button>
+          <button class="seg-btn" data-provider="api">自定义 API Key</button>
+        </div>
+      </div>
+
+      <div id="quickCodexPane" class="model-pop-body">
+        <button id="btnCodexAccount" class="mini-pill">管理 Codex 登录</button>
+        <div class="pop-section-label">选择模型</div>
+        <div id="codexModelList" class="model-list"></div>
+
+        <div class="custom-model-row">
+          <input id="quickCustomCodexModel" type="text" placeholder="输入任意模型名回车切换..." autocomplete="off" />
+          <button id="btnApplyCustomCodex" class="mini-glass-btn">使用</button>
+        </div>
+
+        <div class="pop-section-label" style="margin-top:8px;">思考深度（Reasoning Effort）</div>
+        <div class="effort-pills" id="quickEffortPills">
+          <button class="effort-btn" data-effort="">默认</button>
+          <button class="effort-btn" data-effort="low">low</button>
+          <button class="effort-btn" data-effort="medium">medium</button>
+          <button class="effort-btn" data-effort="high">high</button>
+          <button class="effort-btn" data-effort="xhigh">xhigh</button>
+        </div>
+      </div>
+
+      <div id="quickApiPane" class="model-pop-body hidden">
+        <div class="pop-section-label">自定义 API 当前模型</div>
+        <div class="custom-model-row">
+          <input id="quickApiModelInput" type="text" placeholder="如 gpt-4o-mini / deepseek-chat / gemini-2.5-flash" />
+          <button id="btnQuickApiApply" class="mini-glass-btn">应用</button>
+        </div>
+        <div id="quickApiHint" class="pop-hint"></div>
+        <button id="btnOpenApiSettings" class="glass-pill pill-subtle" style="width:100%;justify-content:center;margin-top:6px;">配置 Base URL 与 API Key…</button>
+      </div>
+    </div>
+
+    <!-- Main 3-Column Workspace -->
+    <main class="workspace-grid">
+      <!-- Left Sidebar: File Explorer -->
+      <aside id="leftSidebar" class="sidebar-left glass-panel">
+        <div class="panel-header">
+          <span class="panel-title">项目文件</span>
+          <div class="panel-actions">
+            <button id="btnNewFile" class="mini-glass-btn" title="新建文件 (C++ / Python / JS)">＋</button>
+            <button id="btnRefreshTree" class="mini-glass-btn" title="刷新目录">↻</button>
+            <button id="btnRevealFolder" class="mini-glass-btn" title="在资源管理器中打开">↗</button>
+          </div>
+        </div>
+        <div id="fileTree" class="file-tree"></div>
+        <div class="sidebar-footer">
+          <div class="shortcut-hints">
+            <span><kbd>F5</kbd> 运行</span>
+            <span><kbd>Tab</kbd> 补齐</span>
+            <span><kbd>Ctrl+K</kbd> 改写</span>
+            <span><kbd>Alt+\</kbd> AI续写</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="splitter splitter-v" data-target="left"></div>
+
+      <!-- Center Column: Tabs + Monaco Editor + Diff Overlay + Bottom Console -->
+      <section class="center-stage">
+        <div class="editor-shell glass-panel">
+          <div class="editor-topbar">
+            <div id="tabsBar" class="tabs-bar"></div>
+            <div class="editor-tools">
+              <span id="langPill" class="lang-pill">C++</span>
+              <span id="cursorPos" class="cursor-meta">行 1, 列 1</span>
+              <span id="tabAiStatus" class="tab-ai-pill hidden">✦ AI 补全中...</span>
+            </div>
+          </div>
+
+          <div class="editor-viewport">
+            <div id="monacoContainer" class="monaco-container"></div>
+
+            <!-- Diff Review Overlay (Green/Red Accept/Reject) -->
+            <div id="diffOverlay" class="diff-overlay hidden">
+              <div class="diff-header">
+                <div class="diff-title-group">
+                  <span class="diff-badge">✦ AI 建议修改预览</span>
+                  <span id="diffSummaryText" class="diff-subtitle">请对比左侧原代码与右侧新代码</span>
+                </div>
+                <div class="diff-actions">
+                  <button id="btnDiffReject" class="glass-pill pill-reject">✕ 放弃 (Esc)</button>
+                  <button id="btnDiffAccept" class="glass-pill pill-accept">✓ 采纳修改 (Ctrl+Enter)</button>
+                </div>
+              </div>
+              <div id="monacoDiffContainer" class="monaco-diff-container"></div>
+            </div>
+
+            <!-- Floating Cursor-style Ctrl+K Inline Glass Prompt -->
+            <div id="inlineEditBar" class="inline-edit-bar hidden">
+              <div class="inline-edit-row">
+                <span class="inline-spark">✦</span>
+                <input id="inlineEditInput" type="text" placeholder="告诉 AI 怎么改这段代码（支持 C++ / Python / JS，例如：优化写法 / 加中文注释 / 修复报错）..." autocomplete="off" />
+                <button id="btnInlineSubmit" class="glass-pill pill-crystal-sm">生成 Diff</button>
+                <button id="btnInlineClose" class="mini-glass-btn">✕</button>
+              </div>
+              <div id="inlineEditStatus" class="inline-edit-status hidden"></div>
+            </div>
+
+            <!-- Floating Selection Quick Pill (Cursor-style mini bar above selected code) -->
+            <div id="selectionFloatBar" class="selection-float-bar hidden">
+              <button id="btnSelExplainCrystal" class="sel-pill primary" title="在选中行旁弹出水晶玻璃讲解卡">✦ 水晶讲解</button>
+              <button id="btnSelInlineEdit" class="sel-pill" title="行内 AI 改写 (Ctrl+K)">⌘ 改写</button>
+              <button id="btnSelAskChat" class="sel-pill" title="发送到右侧 AI 深度讲解">💬 深聊</button>
+            </div>
+
+            <!-- Signature Crystal Liquid Glass Error Diagnosis / Code Explanation Popover -->
+            <div id="crystalPopover" class="crystal-diagnosis-popover hidden">
+              <div class="crystal-beam" id="crystalBeam"></div>
+              <div class="crystal-rim"></div>
+              <div class="crystal-inner">
+                <div class="crystal-head">
+                  <div class="crystal-head-left">
+                    <span class="crystal-gem">◆</span>
+                    <div>
+                      <div class="crystal-title" id="crystalTitle">第 1 行 · 报错诊断</div>
+                      <div class="crystal-err-code" id="crystalErrCode">报错详情</div>
+                    </div>
+                  </div>
+                  <div class="crystal-head-right">
+                    <button id="btnCrystalRetry" class="mini-glass-btn" title="重新诊断">↻</button>
+                    <button id="btnCrystalClose" class="mini-glass-btn" title="关闭 (Esc)">✕</button>
+                  </div>
+                </div>
+                <div id="crystalStatusBar" class="crystal-status-bar hidden">
+                  <span class="shimmer-dot"></span>
+                  <span id="crystalStatusText">正在折射分析报错原因...</span>
+                </div>
+                <div id="crystalBody" class="crystal-body markdown-body"></div>
+                <div class="crystal-foot">
+                  <span class="crystal-engine-tag" id="crystalEngineTag">Codex CLI</span>
+                  <div class="crystal-foot-actions">
+                    <button id="btnCrystalSendChat" class="glass-pill pill-subtle-sm">转入右侧深聊</button>
+                    <button id="btnCrystalApplyFix" class="glass-pill pill-accept-sm hidden">✦ 预览 Diff 并修复</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="splitter splitter-h" data-target="bottom"></div>
+
+        <!-- Bottom Glass Console & Problems Drawer -->
+        <div id="bottomConsole" class="console-shell glass-panel">
+          <div class="console-header">
+            <div class="console-tabs">
+              <button class="console-tab active" data-tab="output">运行终端</button>
+              <button class="console-tab" data-tab="problems">
+                问题与报错 <span id="problemCount" class="count-pill hidden">0</span>
+              </button>
+              <button class="console-tab" data-tab="compilerLog">详细日志</button>
+            </div>
+            <div class="console-actions">
+              <span id="runMetaBadge" class="run-meta">就绪 · 按 F5 一键运行</span>
+              <button id="btnClearConsole" class="mini-glass-btn" title="清空输出">⌫</button>
+            </div>
+          </div>
+
+          <div class="console-body">
+            <div id="tabOutput" class="console-pane active">
+              <pre id="outputLog" class="terminal-output">欢迎使用 Prism Studio ✦ 支持 C++ (MSVC) / Python 3 / Node.js，按 F5 立即运行。</pre>
+              <div class="stdin-row">
+                <span class="stdin-prompt">stdin ❯</span>
+                <input id="stdinInput" type="text" placeholder="程序等待 std::cin / input() 输入时，在这里输入并回车..." autocomplete="off" />
+                <button id="btnSendStdin" class="mini-glass-btn">发送</button>
+              </div>
+            </div>
+
+            <div id="tabProblems" class="console-pane">
+              <div id="problemsList" class="problems-list">
+                <div class="empty-state">当前没有报错，代码很干净 ✦</div>
+              </div>
+            </div>
+
+            <div id="tabCompilerLog" class="console-pane">
+              <pre id="compilerRawLog" class="terminal-output">尚无运行日志。</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="splitter splitter-v" data-target="right"></div>
+
+      <!-- Right Sidebar: Liquid Glass AI Copilot -->
+      <aside id="rightSidebar" class="sidebar-right glass-panel">
+        <div class="panel-header">
+          <div class="ai-header-title">
+            <span class="ai-spark-icon">✦</span>
+            <span class="panel-title">Prism AI 搭档</span>
+          </div>
+          <div class="panel-actions">
+            <button id="btnChatModelChip" class="mini-model-chip" title="点击切换模型">gpt-6.2-sol ▾</button>
+            <button id="btnChatHistory" class="mini-glass-btn" title="查看并切换历史对话">🕒</button>
+            <button id="btnClearChat" class="mini-glass-btn" title="开启新对话（旧对话会自动保存）">＋</button>
+          </div>
+        </div>
+
+        <!-- Chat History Drawer Popover -->
+        <div id="chatHistoryPopover" class="history-popover glass-panel hidden">
+          <div class="history-head">
+            <span>历史对话记录</span>
+            <button id="btnCloseHistory" class="mini-glass-btn">✕</button>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+
+        <div class="quick-chips">
+          <button class="chip-btn" data-prompt="请用通俗直白的中文逐行讲解我当前选中的代码（如果没有选中就讲整个文件），重点讲清楚核心原理和执行顺序。">逐行讲解</button>
+          <button class="chip-btn" data-prompt="请把当前代码重构成更地道、更清晰、更现代的写法，并给出可直接运行的完整代码。">现代重构</button>
+          <button class="chip-btn" data-prompt="请帮我检查当前代码有没有潜在的 Bug、内存/性能隐患或边界问题，如果有请直接给出修复后的完整代码。">深度查错</button>
+          <button class="chip-btn" data-prompt="结合我当前打开的文件语言和主题，帮我出一道有趣且简短的实战小练习，给出带 TODO 注释的框架代码让我补全！">出实战题</button>
+        </div>
+
+        <div id="chatMessages" class="chat-messages">
+          <div class="chat-msg msg-ai">
+            <div class="msg-bubble markdown-body">
+              <p>嗨！我是你的 <strong>Prism Studio 全能 AI Agent</strong> ✦</p>
+              <p>默认已开启 <strong>⚡ Agent 模式</strong>：可以直接替你<strong>创建/修改/删除/整理工作区文件</strong>，写完还能自动刷新左侧目录和编辑器！支持 C++ / Python / JS，点顶部胶囊可随时切换模型与深度。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-composer">
+          <div class="composer-context">
+            <div class="agent-mode-switch" id="agentModeSwitch" title="Agent 模式允许 AI 直接读写、创建、删除当前工作区的文件">
+              <button class="mode-pill active" data-agent="true">⚡ Agent</button>
+              <button class="mode-pill" data-agent="false">💬 仅对话</button>
+            </div>
+            <label class="context-check">
+              <input id="chkAttachContext" type="checkbox" checked />
+              <span>带上下文</span>
+            </label>
+            <span id="chatStreamStatus" class="stream-status hidden"></span>
+          </div>
+          <div id="composerBox" class="composer-box">
+            <div id="pendingImagesTray" class="pending-images-tray hidden"></div>
+            <textarea id="chatInput" rows="3" placeholder="问我任何问题、让 Agent 改文件，或直接 Ctrl+V 粘贴截图发给 AI… (Enter 发送)"></textarea>
+            <div class="composer-actions">
+              <div class="composer-left-tools">
+                <button id="btnAttachImage" class="mini-glass-btn" title="选择图片发送给 AI（也支持 Ctrl+V 直接粘贴截图或拖入图片）">🖼 发图</button>
+              </div>
+              <div class="composer-right-tools">
+                <button id="btnChatStop" class="glass-pill pill-reject-sm hidden">■ 停止</button>
+                <button id="btnChatSend" class="glass-pill pill-crystal-sm">发送 ↵</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="setupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="modal-card glass-panel">
+      <div class="modal-head">
+        <div id="setupTitle" class="modal-title">环境配置</div>
+        <button id="btnCloseSetup" class="mini-glass-btn" aria-label="关闭环境配置">✕</button>
+      </div>
+      <div class="modal-body">
+        <section class="setting-section">
+          <h2 class="setting-label">C++ 编译器</h2>
+          <p id="cppSetupStatus" class="setting-hint" role="status">正在检测本机编译器…</p>
+          <div class="setup-actions">
+            <button id="btnInstallCpp" class="glass-pill pill-accept hidden">一键安装 C++ 工具链</button>
+            <button id="btnDetectCpp" class="glass-pill pill-subtle">重新检测</button>
+            <button id="btnCppDownload" class="mini-pill hidden">Microsoft 下载页</button>
+          </div>
+          <p id="cppSetupHint" class="setting-hint hidden">需要联网下载 MSVC 和 Windows SDK，并可能需要管理员授权。</p>
+        </section>
+        <section class="setting-section">
+          <h2 class="setting-label">Codex 账号</h2>
+          <p id="codexSetupStatus" class="setting-hint" role="status">正在检测登录状态…</p>
+          <div class="setup-actions">
+            <button id="btnCodexLogin" class="glass-pill pill-accept hidden">用 ChatGPT 登录</button>
+            <button id="btnCodexCancel" class="glass-pill pill-subtle hidden">取消登录</button>
+            <button id="btnCodexLogout" class="glass-pill pill-subtle hidden">退出 PrismCpp 的 Codex 登录</button>
+            <button id="btnSetupApi" class="mini-pill">使用 API Key</button>
+          </div>
+        </section>
+      </div>
+      <div class="modal-foot">
+        <button id="btnFinishSetup" class="glass-pill pill-subtle">进入编辑器</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Liquid Glass Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-card glass-panel">
+      <div class="modal-head">
+        <div class="modal-title">✦ Prism Studio 设置</div>
+        <button id="btnCloseSettings" class="mini-glass-btn">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="setting-section">
+          <div class="setting-label">液态玻璃视觉主题</div>
+          <div class="segmented-control seg-3" id="themeSegment">
+            <button class="seg-btn active" data-theme="glacier">☀ 冰川琉璃（清透浅色）</button>
+            <button class="seg-btn" data-theme="obsidian">☾ 曜石雾面（高级深灰）</button>
+            <button class="seg-btn" data-theme="porcelain">❀ 暖瓷晨雾（柔和暖调）</button>
+          </div>
+        </div>
+
+        <div class="setting-section">
+          <div class="setting-label">AI 大脑引擎</div>
+          <div class="segmented-control" id="providerSegment">
+            <button class="seg-btn active" data-provider="codex">Codex（ChatGPT 登录）</button>
+            <button class="seg-btn" data-provider="api">自定义 API Key（兼容 OpenAI）</button>
+          </div>
+        </div>
+
+        <div id="codexSettingsGroup" class="setting-group">
+          <div class="setting-row">
+            <label>选择或输入 Codex 模型（顶部模型胶囊也可随时一键切换）</label>
+            <select id="selectCodexModel" class="glass-select full-width"></select>
+          </div>
+          <div class="setting-row">
+            <label>对话思考深度（Reasoning Effort）</label>
+            <select id="selectCodexEffort" class="glass-select full-width">
+              <option value="">跟随 Codex 默认设置</option>
+              <option value="low">low（极速响应，推荐日常写代码）</option>
+              <option value="medium">medium（均衡）</option>
+              <option value="high">high（深度推理）</option>
+              <option value="xhigh">xhigh（极限思考）</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="apiSettingsGroup" class="setting-group hidden">
+          <div class="api-presets">
+            <span class="preset-label">快捷填充：</span>
+            <button class="mini-pill" data-preset="openai">OpenAI</button>
+            <button class="mini-pill" data-preset="deepseek">DeepSeek</button>
+            <button class="mini-pill" data-preset="gemini">Gemini OpenAI兼容</button>
+          </div>
+          <div class="setting-row">
+            <label>Base URL</label>
+            <input id="inputApiBaseUrl" type="text" placeholder="https://api.openai.com/v1" />
+          </div>
+          <div class="setting-row">
+            <label>API Key</label>
+            <input id="inputApiKey" type="password" autocomplete="off" placeholder="输入你的 API Key" />
+            <label class="context-check hidden" id="clearApiKeyRow">
+              <input id="clearApiKey" type="checkbox" />
+              <span>移除此设备保存的 API Key</span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <label>模型名称（Model）</label>
+            <input id="inputApiModel" type="text" placeholder="gpt-4o-mini / deepseek-chat / gemini-2.5-flash" />
+          </div>
+        </div>
+
+        <div class="setting-section">
+          <div class="setting-label">编辑器与补全</div>
+          <div class="setting-grid-2">
+            <div class="setting-row">
+              <label>编辑器字号（px）</label>
+              <input id="inputFontSize" type="number" min="12" max="24" value="15" />
+            </div>
+            <div class="setting-row">
+              <label class="context-check" style="margin-top:22px;">
+                <input id="chkAiTabAuto" type="checkbox" checked />
+                <span>停顿输入时自动尝试 AI 幽灵补全</span>
+              </label>
+              <div class="setting-hint">本地 C++ / Python / JS Tab 补全始终毫秒级生效；按 Alt+\ 可随时主动召唤 AI 续写。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button id="btnCancelSettings" class="glass-pill pill-subtle">取消</button>
+        <button id="btnSaveSettings" class="glass-pill pill-accept">✓ 保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New File / Rename Dialog with Language Quick-Suffix Pills -->
+  <div id="promptModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm glass-panel">
+      <div class="modal-head">
+        <div id="promptModalTitle" class="modal-title">新建代码文件</div>
+        <button id="btnClosePrompt" class="mini-glass-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="newFileLangChips" class="api-presets">
+          <span class="preset-label">语言模板：</span>
+          <button class="mini-pill" data-ext=".cpp">C++ (.cpp)</button>
+          <button class="mini-pill" data-ext=".py">Python (.py)</button>
+          <button class="mini-pill" data-ext=".js">JS (.js)</button>
+          <button class="mini-pill" data-ext=".h">头文件 (.h)</button>
+        </div>
+        <input id="promptModalInput" type="text" placeholder="例如：demo.py 或 practice.cpp" autocomplete="off" />
+      </div>
+      <div class="modal-foot">
+        <button id="btnPromptCancel" class="glass-pill pill-subtle">取消</button>
+        <button id="btnPromptOk" class="glass-pill pill-accept">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bespoke Liquid Glass Editor Right-Click Context Menu -->
+  <div id="editorContextMenu" class="context-menu glass-panel hidden">
+    <div class="ctx-section-title">✦ Prism AI 选中操作</div>
+    <button class="ctx-item ctx-accent" data-ctx="explain_crystal">
+      <span class="ctx-icon">◆</span>
+      <span>水晶浮窗讲解选中代码</span>
+      <kbd>推荐</kbd>
+    </button>
+    <button class="ctx-item" data-ctx="explain_chat">
+      <span class="ctx-icon">💬</span>
+      <span>发送到右侧 AI 深度讲解</span>
+    </button>
+    <button class="ctx-item" data-ctx="inline_edit">
+      <span class="ctx-icon">⌘</span>
+      <span>AI 行内改写</span>
+      <kbd>Ctrl+K</kbd>
+    </button>
+    <button class="ctx-item" data-ctx="optimize">
+      <span class="ctx-icon">⚡</span>
+      <span>优化这段代码（出 Diff）</span>
+    </button>
+    <button class="ctx-item" data-ctx="comment">
+      <span class="ctx-icon">✎</span>
+      <span>给这段代码加中文注释</span>
+    </button>
+    <button class="ctx-item" data-ctx="check_bug">
+      <span class="ctx-icon">🔍</span>
+      <span>检查 Bug / 内存隐患</span>
+    </button>
+    <div class="ctx-divider"></div>
+    <button class="ctx-item" data-ctx="copy">
+      <span class="ctx-icon">❐</span>
+      <span>复制</span>
+      <kbd>Ctrl+C</kbd>
+    </button>
+    <button class="ctx-item" data-ctx="cut">
+      <span class="ctx-icon">✂</span>
+      <span>剪切</span>
+      <kbd>Ctrl+X</kbd>
+    </button>
+    <button class="ctx-item" data-ctx="paste">
+      <span class="ctx-icon">📋</span>
+      <span>粘贴</span>
+      <kbd>Ctrl+V</kbd>
+    </button>
+    <button class="ctx-item" data-ctx="select_all">
+      <span class="ctx-icon">⊞</span>
+      <span>全选</span>
+      <kbd>Ctrl+A</kbd>
+    </button>
+  </div>
+
+  <!-- Full-size Image Lightbox -->
+  <div id="imageLightbox" class="modal-backdrop hidden">
+    <div class="lightbox-card glass-panel">
+      <button id="btnCloseLightbox" class="mini-glass-btn lightbox-close">✕</button>
+      <img id="lightboxImg" src="" alt="预览图片" />
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    window.MonacoEnvironment = {
+      getWorkerUrl: function () {
+        const base = new URL('./vendor/monaco/vs', window.location.href).href;
+        const code = `self.MonacoEnvironment = { baseUrl: '${base.replace(/\/vs$/, '')}/' }; importScripts('${base}/base/worker/workerMain.js');`;
+        return 'data:text/javascript;charset=utf-8,' + encodeURIComponent(code);
+      }
+    };
+  </script>
+  <script src="./vendor/monaco/vs/loader.js"></script>
+  <script src="./cppIntelligence.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

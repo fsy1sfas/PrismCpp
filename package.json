@@ -1,0 +1,66 @@
+{
+  "name": "prism-cpp",
+  "version": "1.1.0",
+  "productName": "PrismCpp",
+  "description": "Windows C++ practice editor with offline Monaco and optional AI",
+  "main": "src/main/main.js",
+  "scripts": {
+    "prestart": "npm run prep-monaco",
+    "start": "electron .",
+    "prep-monaco": "node scripts/prep-assets.js",
+    "verify": "node scripts/verify-backend.js",
+    "build:exe": "npm run prep-monaco && electron-builder --win --x64 --dir --publish never",
+    "build:installer": "npm run prep-monaco && electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "@openai/codex-win32-x64": "npm:@openai/codex@0.172.0-win32-x64",
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
+    "monaco-editor": "^0.52.2"
+  },
+  "build": {
+    "appId": "dev.prismcpp.editor",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/main/*.js",
+      "src/renderer/*.js",
+      "src/renderer/index.html",
+      "src/renderer/styles.css",
+      "src/renderer/vendor/monaco/**",
+      "assets/icon.png",
+      "workspace/01_welcome_playground.cpp",
+      "workspace/02_oop_raii_review.cpp",
+      "workspace/03_templates_concepts.cpp",
+      "workspace/04_smart_pointers.cpp",
+      "workspace/05_move_semantics_lambda.cpp",
+      "workspace/06_mini_rpg_ecs.cpp",
+      "workspace/07_python_playground.py",
+      "workspace/08_node_playground.js",
+      "third-party/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc",
+        "to": "codex",
+        "filter": ["codex-package.json", "bin/*.exe", "codex-path/*.exe", "codex-resources/*.exe"]
+      }
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": "nsis",
+      "publish": null
+    },
+    "nsis": {
+      "artifactName": "${productName}-Setup-${version}-win-x64.${ext}",
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "installerLanguages": ["zh_CN", "en_US"]
+    }
+  }
+}
