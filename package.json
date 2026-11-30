@@ -3,6 +3,16 @@
   "version": "1.1.2",
   "productName": "PrismCpp",
   "description": "Windows C++ practice editor with offline Monaco and optional AI",
+  "contributors": [
+    {
+      "name": "Gemini",
+      "url": "https://github.com/gemini-cli"
+    },
+    {
+      "name": "GPT (Codex)",
+      "url": "https://github.com/codex"
+    }
+  ],
   "main": "src/main/main.js",
   "scripts": {
     "prestart": "npm run prep-monaco",
