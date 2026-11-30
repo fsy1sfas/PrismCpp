@@ -1,19 +1,19 @@
-name: 提出功能建议
-description: 建议改进使用流程、编译体验或编辑功能
-title: "[建议] "
+name: Feature request
+description: Suggest an improvement to setup, compilation, or editing
+title: "[Feature] "
 labels: ["enhancement"]
 body:
   - type: textarea
     id: scenario
     attributes:
-      label: 你在做什么
-      description: 描述你的使用场景，以及遇到了什么困难。
+      label: What are you trying to do?
+      description: Describe your workflow and where you get stuck.
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: 希望 PrismCpp 怎么改
-      description: 说明希望看到的行为，或附上一个具体例子。
+      label: What would you like PrismCpp to do?
+      description: Describe the intended behavior or give a concrete example.
     validations:
       required: true

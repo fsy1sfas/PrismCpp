@@ -1,6 +1,6 @@
 {
   "name": "prism-cpp",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "productName": "PrismCpp",
   "description": "Windows C++ practice editor with offline Monaco and optional AI",
   "main": "src/main/main.js",
@@ -55,8 +55,10 @@
     },
     "nsis": {
       "artifactName": "${productName}-Setup-${version}-win-x64.${ext}",
-      "oneClick": true,
+      "oneClick": false,
       "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "include": "build/installer.nsh",
       "deleteAppDataOnUninstall": false,
       "runAfterFinish": true,
       "createDesktopShortcut": true,
